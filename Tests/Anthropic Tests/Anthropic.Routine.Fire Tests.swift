@@ -70,4 +70,16 @@ struct `Anthropic.Routine.Fire Tests` {
         #expect(fire.description == "fire trig_01ABC")
         #expect(!"\(Anthropic.Routine.Fire.Refusal.refused(status: 401, kind: ""))".contains("secret"))
     }
+
+    @Test
+    func `a text over 65536 characters is refused before a request, and one of exactly 65536 is sent`() async throws {
+        let seen = Seen()
+        let fire = Self.answering(200, #"{"claude_code_session_id":"session_01X"}"#, into: seen)
+        await #expect(throws: Anthropic.Routine.Fire.Refusal.refused(status: 400, kind: "text over 65536 characters")) {
+            try await fire(String(repeating: "a", count: 65_537))
+        }
+        #expect(seen.requests.withLock { $0.isEmpty })
+        _ = try await fire(String(repeating: "a", count: 65_536))
+        #expect(seen.requests.withLock { $0.count } == 1)
+    }
 }
