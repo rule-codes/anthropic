@@ -1,3 +1,3 @@
 extension Anthropic {
-    public enum Routine {}
+    @frozen public enum Routine {}
 }

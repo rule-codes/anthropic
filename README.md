@@ -5,6 +5,8 @@ Class: composition.
 ## Products
 
 - `Anthropic` (library)
+- `Anthropic HTTP Client` (library)
+- `Anthropic Test Support` (library)
 
 ## Platforms
 

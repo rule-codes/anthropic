@@ -12,13 +12,24 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Anthropic", targets: ["Anthropic"])
+        .library(name: "Anthropic", targets: ["Anthropic"]),
+        .library(name: "Anthropic HTTP Client", targets: ["Anthropic HTTP Client"]),
+        .library(name: "Anthropic Test Support", targets: ["Anthropic Test Support"]),
+    ],
+    traits: [
+        .trait(name: "HTTPClient", description: "Anthropic HTTP Client: the origin, the bearer token, the version and the beta header over http-client")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
-        .package(url: "https://github.com/rule-codes/http-router", branch: "main"),
-        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON"]),
+        .package(
+            url: "https://github.com/rule-codes/http-client",
+            branch: "main",
+            traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
+        ),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
+        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros", "Syntax"]),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
     ],
@@ -26,21 +37,52 @@ let package = Package(
         .target(
             name: "Anthropic",
             dependencies: [
+                .product(name: "Interface", package: "interface"),
+                .product(name: "HTTP", package: "http-router"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "HTTP Router JSON", package: "http-router"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .target(
+            name: "Anthropic HTTP Client",
+            dependencies: [
+                .target(name: "Anthropic"),
                 .product(name: "HTTP", package: "http-router"),
                 .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "JSON", package: "json"),
+                .product(name: "HTTP Client Interface", package: "http-client"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .target(
+            name: "Anthropic Test Support",
+            dependencies: [
+                .target(name: "Anthropic"),
+                .product(name: "Interface Test Support", package: "interface"),
             ]
         ),
         .testTarget(
             name: "Anthropic Tests",
             dependencies: [
                 .target(name: "Anthropic"),
+                .target(name: "Anthropic HTTP Client"),
+                .target(name: "Anthropic Test Support"),
+                .product(name: "Interface", package: "interface"),
+                .product(name: "Interface Test Support", package: "interface"),
                 .product(name: "HTTP", package: "http-router"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "HTTP Client", package: "http-client"),
+                .product(name: "HTTP Client Interface", package: "http-client"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
