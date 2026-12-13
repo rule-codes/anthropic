@@ -8,9 +8,9 @@
     extension Anthropic {
         public static var origin: IETF.RFC.`3986`.URI { IETF.RFC.`3986`.URI(unchecked: "https://api.anthropic.com") }
 
-        public static var version: String { "2023-06-01" }
+        static var version: String { "2023-06-01" }
 
-        public static var beta: String { "experimental-cc-routine-2026-04-01" }
+        static var beta: String { "experimental-cc-routine-2026-04-01" }
 
         public static func client(
             token: String,
